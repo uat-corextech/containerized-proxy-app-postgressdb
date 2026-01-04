@@ -1,0 +1,52 @@
+version: "3.8"
+
+services:
+  flask-postgres-app1:
+    image: flask-postgres-app1
+    container_name: flask-postgres-app1
+    environment:
+      DB_HOST: postgres_db
+      DB_PORT: "5432"
+      DB_USER: postgres
+      DB_PASSWORD: CoreXtech-Supp0rt
+      DB_NAME: postgres
+      DB_TABLE: postgres_user
+    depends_on:
+      - postgres_db
+
+  flask-postgres-app2:
+    image: flask-postgres-app2
+    container_name: flask-postgres-app2
+    environment:
+      DB_HOST: postgres_db
+      DB_PORT: "5432"
+      DB_USER: postgres
+      DB_PASSWORD: CoreXtech-Supp0rt
+      DB_NAME: postgres
+      DB_TABLE: postgres_user
+    depends_on:
+      - postgres_db
+
+  postgres_db:
+    image: postgres:15
+    container_name: postgres_db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: CoreXtech-Supp0rt
+      POSTGRES_DB: postgres
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  nginx-proxy:
+    build: ./nginx
+    container_name: nginx-proxy
+    ports:
+      - "80:80"
+    depends_on:
+      - flask-postgres-app1
+      - flask-postgres-app2
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+
